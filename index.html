@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#181320" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pequena Jornada" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e233b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%97%9D%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232e233b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%97%9D%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <title>Uma Pequena Jornada</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Tela Inicial -->
+    <section id="start-screen" class="screen active" aria-label="Tela inicial">
+      <div class="pixel-card start-card">
+        <div class="start-badge">✦ AVENTURA PIXEL ART ✦</div>
+        <div class="start-preview">
+          <canvas id="preview-canvas" width="160" height="96" aria-hidden="true"></canvas>
+        </div>
+        <h1 class="game-title">Uma Pequena Jornada</h1>
+        <p class="start-subtitle">
+          Explore três pequenos mundos aconchegantes, encontre a chave secreta em cada fase e descubra o que espera além da última porta.
+        </p>
+
+        <div class="how-to-play" aria-label="Como jogar">
+          <h2 class="how-title">Como Jogar</h2>
+          <ul class="how-list">
+            <li><span class="how-ico">🗝️</span><span><strong>Objetivo:</strong> Encontre a <strong>chave</strong> de cada fase e leve-a até a <strong>porta de saída</strong> no topo.</span></li>
+            <li><span class="how-ico">🎮</span><span><strong>Mover:</strong> Use <strong>Setas / WASD</strong> no computador ou o <strong>direcional na tela</strong> no celular.</span></li>
+            <li><span class="how-ico">✦</span><span><strong>Interagir:</strong> Pressione <strong>Espaço / E</strong>, toque em <strong>Ação</strong> ou encoste nos baús para abri-los.</span></li>
+            <li><span class="how-ico">📦</span><span><strong>Fase 3:</strong> Empurre o bloco até a placa dourada (<strong>R</strong> ou <strong>↺</strong> reinicia o bloco) e atravesse as armadilhas quando estiverem apagadas.</span></li>
+          </ul>
+        </div>
+
+        <button id="btn-play" class="pixel-btn primary-btn" type="button">Jogar</button>
+      </div>
+    </section>
+
+    <!-- Tela do Jogo -->
+    <section id="game-screen" class="screen" aria-label="Área do jogo">
+      <header class="hud">
+        <div class="hud-left">
+          <span id="hud-level" class="hud-pill">Fase 1/3</span>
+          <span id="hud-level-name" class="hud-title">Jardim Iluminado</span>
+        </div>
+        <div class="hud-right">
+          <div id="hud-key" class="hud-pill key-status missing" title="Status da chave">
+            <span class="key-icon" aria-hidden="true">🗝️</span>
+            <span id="hud-key-text">Sem chave</span>
+          </div>
+          <button id="btn-reset-level" class="hud-icon-btn hidden" type="button" title="Reiniciar posição do bloco (R)" aria-label="Reiniciar bloco">↺</button>
+          <button id="btn-touch-toggle" class="hud-icon-btn" type="button" title="Mostrar/ocultar controles na tela" aria-label="Alternar controles touch">🕹️</button>
+          <button id="btn-help" class="hud-icon-btn" type="button" title="Como jogar (H)" aria-label="Como jogar">?</button>
+          <button id="btn-sound" class="hud-icon-btn" type="button" title="Ligar ou silenciar música e sons" aria-label="Alternar música e som">🔊</button>
+        </div>
+      </header>
+
+      <div class="objective-bar" id="objective-bar" aria-live="polite">
+        <span class="objective-tag">Objetivo:</span>
+        <span id="objective-text">Procure a chave escondida atrás de um elemento do cenário.</span>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="game-canvas" width="512" height="384"></canvas>
+
+        <!-- Banner de transição de fase -->
+        <div id="level-banner" class="level-banner hidden" aria-live="polite">
+          <div class="level-banner-inner">
+            <span id="banner-stage" class="banner-stage">FASE 1</span>
+            <h2 id="banner-title" class="banner-title">Jardim Iluminado</h2>
+            <p id="banner-desc" class="banner-desc">Encontre a chave escondida para destrancar a saída.</p>
+          </div>
+        </div>
+
+        <!-- Caixa de diálogo / pista -->
+        <div id="dialog-box" class="dialog-box hidden" role="status" aria-live="polite">
+          <p id="dialog-text"></p>
+          <span class="dialog-close-hint">Toque ou pressione Espaço/E para fechar</span>
+        </div>
+
+        <!-- Sobreposição de Ajuda rápida -->
+        <div id="help-overlay" class="help-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+          <div class="help-card">
+            <h3 id="help-title">Como Jogar</h3>
+            <p><strong>Mover:</strong> Setas / WASD (PC) ou D-pad na tela (Celular).</p>
+            <p><strong>Interagir:</strong> Espaço / E, botão <em>Ação</em> ou encostando nos baús.</p>
+            <p><strong>Fase 1:</strong> A chave está escondida atrás de uma árvore do jardim.</p>
+            <p><strong>Fase 2:</strong> Explore o labirinto e abra os 3 baús até achar a chave.</p>
+            <p><strong>Fase 3:</strong> Empurre o bloco para a placa dourada (tecla <strong>R</strong> ou <strong>↺</strong> reinicia o bloco) e passe pelas runas no chão quando estiverem apagadas.</p>
+            <button id="btn-close-help" class="pixel-btn primary-btn help-close-btn" type="button">Voltar ao Jogo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles Touch + Dica Desktop -->
+      <div class="controls-bar">
+        <div class="touch-controls" id="touch-controls" aria-label="Controles na tela">
+          <div class="dpad" id="dpad">
+            <button class="dpad-btn up" data-dir="up" type="button" aria-label="Mover para cima">▲</button>
+            <button class="dpad-btn left" data-dir="left" type="button" aria-label="Mover para esquerda">◀</button>
+            <div class="dpad-center" aria-hidden="true"></div>
+            <button class="dpad-btn right" data-dir="right" type="button" aria-label="Mover para direita">▶</button>
+            <button class="dpad-btn down" data-dir="down" type="button" aria-label="Mover para baixo">▼</button>
+          </div>
+
+          <div class="action-pad">
+            <button id="btn-touch-reset" class="action-btn secondary-action hidden" type="button" aria-label="Reiniciar bloco">
+              ↺<br /><small>Reset</small>
+            </button>
+            <button id="btn-touch-action" class="action-btn primary-action" type="button" aria-label="Interagir">
+              ✦<br /><small>Ação</small>
+            </button>
+          </div>
+        </div>
+
+        <p class="desktop-footer-hint">
+          Use <strong>WASD</strong> ou <strong>Setas</strong> para andar • <strong>Espaço / E</strong> para interagir • <strong>H</strong> para ajuda
+          <span id="reset-key-hint" class="hidden"> • <strong>R</strong> para reiniciar bloco</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Modal / Tela Final -->
+    <div id="final-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="final-title">
+      <div class="pixel-card final-card">
+        <div class="final-header">
+          <span class="final-sparkle">✦ Missão Concluída ✦</span>
+          <h2 id="final-title" class="final-heading">A Próxima Etapa Espera!</h2>
+        </div>
+
+        <p class="final-message">Parabéns por ter chegado até aqui! Mas não pense que este é o fim. Para descobrir o que vem nas próximas fases, confira abaixo a localização onde se inicia a próxima etapa. Se estiver disposta a aceitar o desafio, basta confirmar clicando em "Eu aceito" — ou em "Não aceito, vou estar ocupada". Lembre-se: uma vez aceito, não há como retroceder às fases anteriores!</p>
+
+        <div class="gallery">
+          <figure class="gallery-item" tabindex="0" role="button" aria-label="Ampliar imagem Ponto de Partida: DF Plaza Shopping" data-src="df-plaza.webp" data-caption="Ponto de Partida: DF Plaza Shopping">
+            <div class="gallery-img-wrap">
+              <img src="df-plaza.webp" alt="DF Plaza Shopping" loading="eager" />
+              <span class="zoom-badge">🔍 Ampliar</span>
+            </div>
+            <figcaption>Ponto de Partida: DF Plaza Shopping</figcaption>
+          </figure>
+
+          <figure class="gallery-item" tabindex="0" role="button" aria-label="Ampliar imagem Destino: Outback Steakhouse" data-src="Restaurante.webp" data-caption="Destino: Outback Steakhouse">
+            <div class="gallery-img-wrap">
+              <img src="Restaurante.webp" alt="Outback Steakhouse" loading="eager" />
+              <span class="zoom-badge">🔍 Ampliar</span>
+            </div>
+            <figcaption>Destino: Outback Steakhouse</figcaption>
+          </figure>
+        </div>
+
+        <div class="final-actions" id="final-actions">
+          <button id="btn-accept" class="pixel-btn accept-btn" type="button">Eu aceito</button>
+          <button id="btn-decline" class="pixel-btn decline-btn" type="button">Não aceito, vou estar ocupada</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightbox para ampliar imagens -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+      <div class="lightbox-content">
+        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Fechar imagem">✕</button>
+        <img id="lightbox-img" src="" alt="" />
+        <p id="lightbox-caption"></p>
+      </div>
+    </div>
+
+    <!-- Tela de Celebração -->
+    <section id="celebration-screen" class="screen celebration-screen hidden" aria-label="Celebração">
+      <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+      <div class="pixel-card celebration-card">
+        <div class="celebration-ribbon">★ MISSÃO ACEITA • INGRESSO VIP ★</div>
+        <h2 class="celebration-title">Próxima Etapa Confirmada!</h2>
+        <p class="celebration-sub">Tire um print e envie para confirmar o início da próxima fase!</p>
+
+        <div class="vip-ticket">
+          <div class="vip-ticket-header">
+            <span>🎟️ INGRESSO VIP</span>
+            <span class="vip-status">✔ CONFIRMADO</span>
+          </div>
+
+          <p class="vip-highlight">
+            Data: 12 de Dezembro | Horário: 11h00 | Local: Outback - DF Plaza Shopping
+          </p>
+
+          <div class="ticket-summary">
+            <div class="ticket-row">
+              <span class="ticket-label">Status</span>
+              <span class="ticket-value status-confirmed">Missão Aceita (Sem volta!) 🏆</span>
+            </div>
+            <div class="ticket-row">
+              <span class="ticket-label">Data</span>
+              <span class="ticket-value">12 de Dezembro</span>
+            </div>
+            <div class="ticket-row">
+              <span class="ticket-label">Horário</span>
+              <span class="ticket-value">11h00</span>
+            </div>
+            <div class="ticket-row">
+              <span class="ticket-label">Local</span>
+              <span class="ticket-value">Outback - DF Plaza Shopping</span>
+            </div>
+            <div class="ticket-row">
+              <span class="ticket-label">Jornada</span>
+              <span class="ticket-value">3/3 Fases Concluídas 🗝️🗝️🗝️</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="celebration-thumbs">
+          <img src="df-plaza.webp" alt="DF Plaza Shopping" />
+          <span class="thumb-arrow">➜</span>
+          <img src="Restaurante.webp" alt="Outback Steakhouse" />
+        </div>
+
+        <button id="btn-replay" class="pixel-btn secondary-btn" type="button">Jogar Novamente</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
